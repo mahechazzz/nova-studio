@@ -1,0 +1,178 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --nova-bg: #FAF9F5;
+    --nova-panel: #F0EEE6;
+    --nova-text: #141413;
+    --nova-secondary: #6E6B60;
+    --nova-accent: #D97757;
+    --nova-accent-hover: #C46A4A;
+    --nova-border: #E7E5DB;
+    --nova-shadow: 0 10px 30px -10px rgba(20, 20, 19, 0.35);
+  }
+
+  .dark {
+    --nova-bg: #141413;
+    --nova-panel: #1E1E1C;
+    --nova-text: #F5F4EF;
+    --nova-secondary: #9C9A92;
+    --nova-accent: #D97757;
+    --nova-accent-hover: #E89070;
+    --nova-border: #262624;
+    --nova-shadow: 0 20px 50px -10px rgba(0, 0, 0, 0.7);
+  }
+
+  html,
+  body,
+  #root {
+    background: var(--nova-bg);
+    color: var(--nova-text);
+    margin: 0;
+    min-height: 100vh;
+    font-family: Inter, system-ui, sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    margin: 0;
+  }
+
+  h1,
+  h2,
+  h3,
+  .nova-serif {
+    font-family: "Playfair Display", Georgia, serif;
+    letter-spacing: -0.02em;
+  }
+
+  .nova-sans {
+    font-family: Inter, system-ui, sans-serif;
+  }
+
+  .nova-mono {
+    font-family: "JetBrains Mono", ui-monospace, Consolas, monospace;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  button {
+    font-family: inherit;
+  }
+
+  ::selection {
+    background: var(--nova-accent);
+    color: #141413;
+  }
+
+  .dark ::selection {
+    color: #141413;
+  }
+
+  /* Barra de scroll ultra sutil */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #3A3A37;
+    border-radius: 4px;
+  }
+  .dark ::-webkit-scrollbar-thumb {
+    background: #3A3A37;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #D97757;
+  }
+}
+
+@layer components {
+  .nova-panel {
+    background: var(--nova-panel);
+    border: 1px solid var(--nova-border);
+  }
+  .nova-input {
+    background: var(--nova-bg);
+    border: 1px solid var(--nova-border);
+    color: var(--nova-text);
+    padding: 8px 12px;
+    border-radius: 8px;
+  }
+  .nova-input:focus {
+    outline: none;
+    border-color: var(--nova-accent);
+    box-shadow: 0 0 0 3px rgba(217, 119, 87, 0.15);
+  }
+  .nova-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 8px 14px;
+    border-radius: 10px;
+    border: 1px solid transparent;
+    background: var(--nova-accent);
+    color: #141413;
+    font-weight: 600;
+    font-size: 13px;
+    cursor: pointer;
+    transition: transform 0.05s ease, box-shadow 0.2s ease;
+  }
+  .nova-btn:hover {
+    background: var(--nova-accent-hover);
+  }
+  .nova-btn:active {
+    transform: scale(0.98);
+  }
+  .nova-btn.secondary {
+    background: transparent;
+    border-color: var(--nova-border);
+    color: var(--nova-text);
+  }
+  .nova-btn.secondary:hover {
+    background: var(--nova-border);
+  }
+  .nova-btn.danger {
+    background: #4C2A2A;
+    border-color: #6E3A3A;
+    color: #F5F4EF;
+  }
+  .nova-btn.icon {
+    padding: 8px;
+  }
+  .nova-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    background: #2A2A27;
+    color: var(--nova-secondary);
+    border: 1px solid var(--nova-border);
+  }
+  .dark .nova-badge {
+    background: #2A2A27;
+  }
+  .nova-badge.ok {
+    background: #1F3A2F;
+    color: #7FC98A;
+    border-color: #3A5A4A;
+  }
+  .nova-badge.warn {
+    background: #4A331E;
+    color: #E8B970;
+    border-color: #6E4E2E;
+  }
+}
