@@ -20,6 +20,10 @@ const config: CapacitorConfig = {
       style: 'DARK',
       backgroundColor: '#141413',
     },
+    UpdatePlugin: {
+      ANDROID_SUPPORT_PATH: 'android/app/src/main/java/com/nova/studio',
+      ANDROID_SKIP_FIRST_LAUNCH_SCREEN: true,
+    },
     File: {},
   },
 };

@@ -10,4 +10,5 @@ contextBridge.exposeInMainWorld('novaElectron', {
   onUpdateDownloaded: (callback) => {
     ipcRenderer.on('nova:update-downloaded', (_event, info) => callback(info));
   },
+  installUpdate: () => ipcRenderer.invoke('app:install-update'),
 });

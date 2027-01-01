@@ -55,6 +55,14 @@ export function Settings({ settings, onUpdate, onClose }: SettingsProps) {
 
   const toggleInstall = async () => {
     await updateService.installUpdate();
+    // En Electron, también trigger la instalación vía IPC
+    if (typeof window !== 'undefined' && (window as any).novaElectron) {
+      try {
+        await (window as any).novaElectron.installUpdate();
+      } catch {
+        // Ignorar si no es Electron o ya se manejó
+      }
+    }
   };
 
   const toggleProvider = (id: string) => {
@@ -199,7 +207,7 @@ export function Settings({ settings, onUpdate, onClose }: SettingsProps) {
             <div className="flex items-center justify-between mb-3">
               <div>
                 <span className="nova-mono text-xs text-editorial-secondary block">Versión actual</span>
-                <span className="nova-sans text-sm font-semibold">1.0.0</span>
+                <span className="nova-sans text-sm font-semibold">1.0.1</span>
               </div>
               <button
                 type="button"

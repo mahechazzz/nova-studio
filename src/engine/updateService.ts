@@ -112,18 +112,14 @@ export class UpdateService {
 
   /** Instala la actualización descargada. En Electron reinicia la app; en Android instala el APK. */
   async installUpdate(): Promise<void> {
-    // En Electron (Windows), usar autoUpdater para reinstalar
+    // En Electron (Windows), indicar que la actualización está lista para instalar
+    // El autoUpdater principal en main.js maneja quitAndInstall() vía IPC
     if (typeof window !== 'undefined' && (window as any).novaElectron) {
-      try {
-        await (window as any).novaElectron.downloadFile('', 'dummy'); // placeholder para verificar IPC
-        // En Electron real, se usaría app:install-update, pero aquí usamos el path descargado
-        // Si estamos en electron-updater, quitAndInstall se maneja desde main.js
-        // Aquí solo marcamos como listo para instalar
-        this.setState({ downloaded: true, downloadProgress: 100 });
-        return;
-      } catch {
-        // Ignorar si no es Electron
-      }
+      // Marcar como descargado e indicar que está listo para instalación
+      this.setState({ downloaded: true, downloadProgress: 100 });
+      // En Electron, el botón de "Instalar" en el UI debe invocar app:install-update
+      // en main.js, que llama a autoUpdater.quitAndInstall()
+      return;
     }
 
     // En Android (Capacitor), instalar el APK vía plugin nativo
