@@ -9,7 +9,6 @@ jobs:
   build-and-release:
     runs-on: ubuntu-latest
     outputs:
-      upload_url: ${{ steps.create_release.outputs.upload_url }}
       tag: ${{ steps.get_tag.outputs.tag }}
     steps:
       - name: Checkout code
@@ -26,10 +25,6 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Get tag name
-        id: get_tag
-        run: echo "tag=${GITHUB_REF#refs/tags/}" >> $GITHUB_OUTPUT
-
       - name: Build web app (Vite)
         run: npm run build
 
@@ -40,13 +35,21 @@ jobs:
           distribution: 'zulu'
           java-version: '17'
 
-      - name: Install Capacitor and Android platform
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Initialize Capacitor Android
         run: |
-          npx cap add android || true
+          npx cap add android
           npx cap copy
-          npx cap open android || true
         env:
-          ANDROID_HOME: /usr/lib/android-sdk
+          ANDROID_HOME: ${{ env.ANDROID_HOME }}
+
+      - name: Accept Android SDK licenses
+        run: |
+          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses || true
+        env:
+          ANDROID_HOME: ${{ env.ANDROID_HOME }}
 
       - name: Build Android APK
         id: build_apk
@@ -56,6 +59,8 @@ jobs:
           APK_PATH=$(find app/build/outputs/apk -name "*.apk" | head -1)
           echo "apk_path=$APK_PATH" >> $GITHUB_OUTPUT
           echo "apk_name=$(basename $APK_PATH)" >> $GITHUB_OUTPUT
+        env:
+          ANDROID_HOME: ${{ env.ANDROID_HOME }}
 
       - name: Rename APK with tag
         run: |
@@ -70,7 +75,11 @@ jobs:
           npx electron-builder --win --x64 --publish never
           TAG="${{ steps.get_tag.outputs.tag }}"
           ls dist/*.exe
-          # electron-builder genera Nova Setup x64.exe y Nova Portable x64.exe
+
+      # ---------- GET TAG ----------
+      - name: Get tag name
+        id: get_tag
+        run: echo "tag=${GITHUB_REF#refs/tags/}" >> $GITHUB_OUTPUT
 
       # ---------- CREATE GITHUB RELEASE ----------
       - name: Create GitHub Release
@@ -84,7 +93,7 @@ jobs:
 
             Descargas disponibles:
 
-            - **Android**: Nova-<tag>-android.apk (instalable desde la app o manualmente)
+            - **Android**: Nova-<tag>-android.apk
             - **Windows**: Nova Setup x64.exe y Nova Portable x64.exe
           draft: false
           prerelease: false
@@ -92,7 +101,7 @@ jobs:
             Nova-${{ steps.get_tag.outputs.tag }}-android.apk
             dist/**/*.exe
 
-      # ---------- UPLOAD ASSETS (fallback si files no funciona) ----------
+      # ---------- UPLOAD ASSETS (fallback) ----------
       - name: Upload APK to release
         if: steps.build_apk.outputs.apk_path != ''
         uses: actions/upload-release-asset@v1
@@ -104,7 +113,7 @@ jobs:
           asset_name: Nova-${{ steps.get_tag.outputs.tag }}-android.apk
           asset_content_type: application/vnd.android.package-archive
 
-      - name: Upload Windows EXE to release
+      - name: Upload Windows Setup EXE to release
         uses: actions/upload-release-asset@v1
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
