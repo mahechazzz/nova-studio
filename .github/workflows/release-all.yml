@@ -77,6 +77,11 @@ jobs:
           cp "$APK_PATH" "Nova-${TAG}-android.apk"
 
       # ---------- WINDOWS (Electron) ----------
+      - name: Install Wine for Windows EXE build
+        run: |
+          sudo apt-get update -y
+          sudo apt-get install -y wine64 wine
+
       - name: Build Windows EXE (electron-builder)
         id: build_exe
         run: |
