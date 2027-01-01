@@ -1,0 +1,45 @@
+{
+  "productName": "Nova",
+  "appId": "com.nova.studio",
+  "directories": {
+    "output": "dist"
+  },
+  "files": [
+    "dist/**/*",
+    "electron/main.js",
+    "electron/preload.js"
+  ],
+  "extraMetadata": {
+    "main": "electron/main.js"
+  },
+  "win": {
+    "target": [
+      {
+        "target": "nsis",
+        "arch": ["x64"]
+      },
+      {
+        "target": "portable",
+        "arch": ["x64"]
+      }
+    ],
+    "icon": "public/favicon.svg",
+    "publisher": "mahechazzz"
+  },
+  "nsis": {
+    "oneClick": false,
+    "allowToChangeInstallationDirectory": true,
+    "createDesktopShortcut": true,
+    "createStartMenuShortcut": true,
+    "shortcutName": "Nova"
+  },
+  "portable": {
+    "artifactName": "Nova-Portable-${version}.exe"
+  },
+  "publish": {
+    "provider": "github",
+    "owner": "mahechazzz",
+    "repo": "nova-studio",
+    "vPrefixedTagName": true
+  }
+}

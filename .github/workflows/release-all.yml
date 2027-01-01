@@ -1,0 +1,125 @@
+name: Release All (Android APK + Windows EXE)
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  build-and-release:
+    runs-on: ubuntu-latest
+    outputs:
+      upload_url: ${{ steps.create_release.outputs.upload_url }}
+      tag: ${{ steps.get_tag.outputs.tag }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Get tag name
+        id: get_tag
+        run: echo "tag=${GITHUB_REF#refs/tags/}" >> $GITHUB_OUTPUT
+
+      - name: Build web app (Vite)
+        run: npm run build
+
+      # ---------- ANDROID (Capacitor) ----------
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'zulu'
+          java-version: '17'
+
+      - name: Install Capacitor and Android platform
+        run: |
+          npx cap add android || true
+          npx cap copy
+          npx cap open android || true
+        env:
+          ANDROID_HOME: /usr/lib/android-sdk
+
+      - name: Build Android APK
+        id: build_apk
+        run: |
+          cd android
+          ./gradlew assembleDebug
+          APK_PATH=$(find app/build/outputs/apk -name "*.apk" | head -1)
+          echo "apk_path=$APK_PATH" >> $GITHUB_OUTPUT
+          echo "apk_name=$(basename $APK_PATH)" >> $GITHUB_OUTPUT
+
+      - name: Rename APK with tag
+        run: |
+          APK_PATH="${{ steps.build_apk.outputs.apk_path }}"
+          TAG="${{ steps.get_tag.outputs.tag }}"
+          cp "$APK_PATH" "Nova-${TAG}-android.apk"
+
+      # ---------- WINDOWS (Electron) ----------
+      - name: Build Windows EXE (electron-builder)
+        id: build_exe
+        run: |
+          npx electron-builder --win --x64 --publish never
+          TAG="${{ steps.get_tag.outputs.tag }}"
+          ls dist/*.exe
+          # electron-builder genera Nova Setup x64.exe y Nova Portable x64.exe
+
+      # ---------- CREATE GITHUB RELEASE ----------
+      - name: Create GitHub Release
+        id: create_release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.get_tag.outputs.tag }}
+          name: Nova ${{ steps.get_tag.outputs.tag }}
+          body: |
+            # Nova ${{ steps.get_tag.outputs.tag }}
+
+            Descargas disponibles:
+
+            - **Android**: Nova-<tag>-android.apk (instalable desde la app o manualmente)
+            - **Windows**: Nova Setup x64.exe y Nova Portable x64.exe
+          draft: false
+          prerelease: false
+          files: |
+            Nova-${{ steps.get_tag.outputs.tag }}-android.apk
+            dist/**/*.exe
+
+      # ---------- UPLOAD ASSETS (fallback si files no funciona) ----------
+      - name: Upload APK to release
+        if: steps.build_apk.outputs.apk_path != ''
+        uses: actions/upload-release-asset@v1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          upload_url: ${{ steps.create_release.outputs.upload_url }}
+          asset_path: Nova-${{ steps.get_tag.outputs.tag }}-android.apk
+          asset_name: Nova-${{ steps.get_tag.outputs.tag }}-android.apk
+          asset_content_type: application/vnd.android.package-archive
+
+      - name: Upload Windows EXE to release
+        uses: actions/upload-release-asset@v1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          upload_url: ${{ steps.create_release.outputs.upload_url }}
+          asset_path: dist/Nova Setup x64.exe
+          asset_name: Nova Setup x64.exe
+          asset_content_type: application/vnd.microsoft.portable-executable
+
+      - name: Upload Windows Portable EXE to release
+        uses: actions/upload-release-asset@v1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          upload_url: ${{ steps.create_release.outputs.upload_url }}
+          asset_path: dist/Nova Portable x64.exe
+          asset_name: Nova Portable x64.exe
+          asset_content_type: application/vnd.microsoft.portable-executable

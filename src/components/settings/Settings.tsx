@@ -1,9 +1,10 @@
-import { useState } from 'react';
-import { ArrowLeft, Save, ShieldCheck, Key } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { ArrowLeft, Save, ShieldCheck, Key, RefreshCw, Download, ExternalLink } from 'lucide-react';
 import type { SettingsState, ProviderConfig } from '../../engine/types';
 import { PROVIDER_LABELS } from '../models/providers';
 import { ModelPicker } from '../models/SmartRotator';
 import { SKINS } from '../mascot/skins';
+import { createUpdateService } from '../../engine/updateService';
 
 export const DEFAULTS: SettingsState = {
   theme: 'dark',
@@ -26,7 +27,31 @@ export function Settings({ settings, onUpdate, onClose }: SettingsProps) {
   const [selectedModel, setSelectedModel] = useState(settings.selectedModel);
   const [selectedSkin, setSelectedSkin] = useState(settings.selectedSkin);
 
+  const updateService = createUpdateService('1.0.0');
+  const [updateState, setUpdateState] = useState(updateService.getState());
+
   const providerKeys = Object.keys(PROVIDER_LABELS) as Array<keyof typeof PROVIDER_LABELS>;
+
+  useEffect(() => {
+    const unsub = updateService.onChange(setUpdateState);
+    return unsub;
+  }, []);
+
+  const toggleUpdateCheck = async () => {
+    await updateService.checkForUpdates();
+  };
+
+  const toggleDownload = async () => {
+    const apkAsset = updateState.assets.find((a: { name: string }) => a.name.endsWith('.apk'));
+    const exeAsset = updateState.assets.find((a: { name: string }) => a.name.endsWith('.exe'));
+    if (apkAsset) {
+      await updateService.downloadAsset(apkAsset.name);
+    } else if (exeAsset) {
+      await updateService.downloadAsset(exeAsset.name);
+    } else {
+      await updateService.openReleasePage();
+    }
+  };
 
   const toggleProvider = (id: string) => {
     setProviders((prev) => {
@@ -161,6 +186,92 @@ export function Settings({ settings, onUpdate, onClose }: SettingsProps) {
                 Para crear repositorios, subir commits, activar GitHub Pages y publicar Releases desde la app.
               </p>
             </div>
+          </div>
+        </section>
+
+        <section>
+          <h3 className="nova-serif text-lg font-semibold mb-3">Actualizaciones de la app</h3>
+          <div className="nova-panel p-4 rounded-lg border border-editorial-border">
+            <div className="flex items-center justify-between mb-3">
+              <div>
+                <span className="nova-mono text-xs text-editorial-secondary block">Versión actual</span>
+                <span className="nova-sans text-sm font-semibold">1.0.0</span>
+              </div>
+              <button
+                type="button"
+                onClick={toggleUpdateCheck}
+                disabled={updateState.checking}
+                className="nova-btn secondary text-xs px-3 py-1.5"
+              >
+                {updateState.checking ? (
+                  <RefreshCw size={14} strokeWidth={2} className="animate-spin" />
+                ) : (
+                  <RefreshCw size={14} strokeWidth={2} />
+                )}
+              </button>
+            </div>
+
+            {updateState.error && (
+              <div className="nova-mono text-[11px] text-[#D97757] mb-3">
+                {updateState.error}
+              </div>
+            )}
+
+            {updateState.available ? (
+              <div className="space-y-3">
+                <div className="flex items-center gap-2 mb-2">
+                  <span className="nova-badge nova-badge-ok">Actualización disponible</span>
+                  <span className="nova-mono text-xs text-editorial-secondary">
+                    v{updateState.version} · {updateState.tag}
+                  </span>
+                </div>
+                <p className="nova-mono text-[11px] text-editorial-secondary mb-3 line-clamp-2">
+                  {updateState.body.slice(0, 200)}{updateState.body.length > 200 ? '…' : ''}
+                </p>
+                <div className="flex gap-2">
+                  {updateState.downloaded ? (
+                    <button
+                      type="button"
+                      onClick={toggleDownload}
+                      className="nova-btn text-xs flex-1"
+                    >
+                      <Download size={14} strokeWidth={2} className="mr-1.5" /> Instalar
+                    </button>
+                  ) : (
+                    <>
+                      <button
+                        type="button"
+                        onClick={toggleDownload}
+                        className="nova-btn text-xs flex-1"
+                      >
+                        <Download size={14} strokeWidth={2} className="mr-1.5" /> Descargar
+                      </button>
+                      <button
+                        type="button"
+                        onClick={toggleDownload}
+                        className="nova-btn secondary text-xs"
+                      >
+                        <ExternalLink size={14} strokeWidth={2} className="mr-1.5" /> Web
+                      </button>
+                    </>
+                  )}
+                </div>
+                {updateState.downloadProgress > 0 && updateState.downloadProgress < 100 && (
+                  <div className="w-full bg-[#262624] rounded h-1.5 mb-2">
+                    <div
+                      className="bg-editorial-accent h-full rounded"
+                      style={{ width: `${updateState.downloadProgress}%` }}
+                    />
+                  </div>
+                )}
+              </div>
+            ) : (
+              <div className="text-center py-4">
+                <p className="nova-mono text-[11px] text-editorial-secondary">
+                  No hay actualizaciones disponibles
+                </p>
+              </div>
+            )}
           </div>
         </section>
 
