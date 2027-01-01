@@ -57,6 +57,7 @@ jobs:
 
       - name: Initialize Capacitor Android
         run: |
+          rm -rf android
           npx cap add android
           npx cap copy
 
