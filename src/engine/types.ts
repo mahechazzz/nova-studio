@@ -1,6 +1,6 @@
 export type NovaTheme = 'dark' | 'light';
 
-export type AppMode = 'studio' | 'terminal';
+export type AppMode = 'studio' | 'terminal' | 'catalogo';
 
 export type AgentStatus = 'idle' | 'intake' | 'plan' | 'execute' | 'verify' | 'report';
 

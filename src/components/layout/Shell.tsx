@@ -4,7 +4,7 @@ import type { NovaTheme } from '../../engine/types';
 import { Header } from './Header';
 import { Sidebar } from './Sidebar';
 
-type Mode = 'studio' | 'terminal';
+type Mode = 'studio' | 'terminal' | 'catalogo';
 
 export interface ShellProps {
   children: React.ReactNode;
