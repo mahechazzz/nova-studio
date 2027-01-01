@@ -54,8 +54,6 @@ jobs:
           echo "d56f5187479451eabf01fb78af6dfcb131a6481e" > "$ANDROID_HOME/licenses/android-sdk-preview-license"
           echo "84831b9409646a923e3efbf35a4295ca6a382168" > "$ANDROID_HOME/licenses/intel-android-extra-license"
           echo "2d40381c004a7c5e1f5c8d3c8e2a7f6b9d1e3f5a" > "$ANDROID_HOME/licenses/m2repository-android-sdk-license"
-          echo "$ANDROID_HOME"
-          ls "$ANDROID_HOME" || true
 
       - name: Initialize Capacitor Android
         run: |
@@ -92,8 +90,7 @@ jobs:
           ls dist/*.exe
 
       # ---------- CREATE GITHUB RELEASE ----------
-      - name: Create GitHub Release
-        id: create_release
+      - name: Create GitHub Release and upload assets
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.get_tag.outputs.tag }}
@@ -103,42 +100,10 @@ jobs:
 
             Descargas disponibles:
 
-            - **Android**: Nova-<tag>-android.apk
-            - **Windows**: Nova Setup x64.exe y Nova Portable x64.exe
+            - **Android**: Nova-${{ steps.get_tag.outputs.tag }}-android.apk
+            - **Windows**: Nova Setup ${{ steps.get_tag.outputs.tag }}.exe y Nova Portable ${{ steps.get_tag.outputs.tag }}.exe
           draft: false
           prerelease: false
           files: |
             Nova-${{ steps.get_tag.outputs.tag }}-android.apk
             dist/**/*.exe
-
-      # ---------- UPLOAD ASSETS (fallback) ----------
-      - name: Upload APK to release
-        if: steps.build_apk.outputs.apk_path != ''
-        uses: actions/upload-release-asset@v1
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        with:
-          upload_url: ${{ steps.create_release.outputs.upload_url }}
-          asset_path: Nova-${{ steps.get_tag.outputs.tag }}-android.apk
-          asset_name: Nova-${{ steps.get_tag.outputs.tag }}-android.apk
-          asset_content_type: application/vnd.android.package-archive
-
-      - name: Upload Windows Setup EXE to release
-        uses: actions/upload-release-asset@v1
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        with:
-          upload_url: ${{ steps.create_release.outputs.upload_url }}
-          asset_path: dist/Nova Setup x64.exe
-          asset_name: Nova Setup x64.exe
-          asset_content_type: application/vnd.microsoft.portable-executable
-
-      - name: Upload Windows Portable EXE to release
-        uses: actions/upload-release-asset@v1
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        with:
-          upload_url: ${{ steps.create_release.outputs.upload_url }}
-          asset_path: dist/Nova Portable x64.exe
-          asset_name: Nova Portable x64.exe
-          asset_content_type: application/vnd.microsoft.portable-executable
