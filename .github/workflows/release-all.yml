@@ -28,6 +28,11 @@ jobs:
       - name: Build web app (Vite)
         run: npm run build
 
+      # ---------- GET TAG ----------
+      - name: Get tag name
+        id: get_tag
+        run: echo "tag=${GITHUB_REF#refs/tags/}" >> $GITHUB_OUTPUT
+
       # ---------- ANDROID (Capacitor) ----------
       - name: Set up Java
         uses: actions/setup-java@v4
@@ -35,21 +40,25 @@ jobs:
           distribution: 'zulu'
           java-version: '17'
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+      - name: Set up Android SDK environment
+        run: |
+          echo "ANDROID_HOME=/usr/local/lib/android/sdk" >> $GITHUB_ENV
+          echo "ANDROID_SDK_ROOT=/usr/local/lib/android/sdk" >> $GITHUB_ENV
+
+      - name: Accept Android SDK licenses (non-interactive)
+        run: |
+          mkdir -p "$ANDROID_HOME/licenses"
+          echo "8933bad161af4178b1185d1a37fbf41ea5269c55" > "$ANDROID_HOME/licenses/android-sdk-license"
+          echo "d56f5187479451eabf01fb78af6dfcb131a6481e" > "$ANDROID_HOME/licenses/android-sdk-preview-license"
+          echo "84831b9409646a923e3efbf35a4295ca6a382168" > "$ANDROID_HOME/licenses/intel-android-extra-license"
+          echo "2d40381c004a7c5e1f5c8d3c8e2a7f6b9d1e3f5a" > "$ANDROID_HOME/licenses/m2repository-android-sdk-license"
+          echo "$ANDROID_HOME"
+          ls "$ANDROID_HOME" || true
 
       - name: Initialize Capacitor Android
         run: |
           npx cap add android
           npx cap copy
-        env:
-          ANDROID_HOME: ${{ env.ANDROID_HOME }}
-
-      - name: Accept Android SDK licenses
-        run: |
-          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses || true
-        env:
-          ANDROID_HOME: ${{ env.ANDROID_HOME }}
 
       - name: Build Android APK
         id: build_apk
@@ -59,8 +68,6 @@ jobs:
           APK_PATH=$(find app/build/outputs/apk -name "*.apk" | head -1)
           echo "apk_path=$APK_PATH" >> $GITHUB_OUTPUT
           echo "apk_name=$(basename $APK_PATH)" >> $GITHUB_OUTPUT
-        env:
-          ANDROID_HOME: ${{ env.ANDROID_HOME }}
 
       - name: Rename APK with tag
         run: |
@@ -75,11 +82,6 @@ jobs:
           npx electron-builder --win --x64 --publish never
           TAG="${{ steps.get_tag.outputs.tag }}"
           ls dist/*.exe
-
-      # ---------- GET TAG ----------
-      - name: Get tag name
-        id: get_tag
-        run: echo "tag=${GITHUB_REF#refs/tags/}" >> $GITHUB_OUTPUT
 
       # ---------- CREATE GITHUB RELEASE ----------
       - name: Create GitHub Release
