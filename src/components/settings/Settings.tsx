@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { ArrowLeft, Save, ShieldCheck, Key, RefreshCw, Download, ExternalLink } from 'lucide-react';
+import { ArrowLeft, Save, ShieldCheck, Key, RefreshCw, Download, ExternalLink, Play } from 'lucide-react';
 import type { SettingsState, ProviderConfig } from '../../engine/types';
 import { PROVIDER_LABELS } from '../models/providers';
 import { ModelPicker } from '../models/SmartRotator';
@@ -51,6 +51,10 @@ export function Settings({ settings, onUpdate, onClose }: SettingsProps) {
     } else {
       await updateService.openReleasePage();
     }
+  };
+
+  const toggleInstall = async () => {
+    await updateService.installUpdate();
   };
 
   const toggleProvider = (id: string) => {
@@ -232,10 +236,10 @@ export function Settings({ settings, onUpdate, onClose }: SettingsProps) {
                   {updateState.downloaded ? (
                     <button
                       type="button"
-                      onClick={toggleDownload}
+                      onClick={toggleInstall}
                       className="nova-btn text-xs flex-1"
                     >
-                      <Download size={14} strokeWidth={2} className="mr-1.5" /> Instalar
+                      <Play size={14} strokeWidth={2} className="mr-1.5" /> Instalar
                     </button>
                   ) : (
                     <>
